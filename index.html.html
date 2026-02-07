@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mti wa Mahaba ❤️</title>
+    <style>
+        body {
+            background-color: #fff5f7;
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .ujumbe-box {
+            position: absolute;
+            bottom: 10%;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            width: 80%;
+            display: none; /* Itatokea mti ukimaliza */
+        }
+
+        #btn-anza {
+            padding: 15px 30px;
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        h2 { color: #d63384; margin: 5px 0; }
+        #timer { font-weight: bold; color: #ff4d6d; }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <button id="btn-anza" onclick="anzishaKilaKitu()">FUNGUA ZAWADI ❤️</button>
+        
+        <canvas id="treeCanvas"></canvas>
+
+        <div class="ujumbe-box" id="box">
+            <h2>Pendo Letu Linachanua ❤️</h2>
+            <p>Mti huu ni ishara ya jinsi pendo letu linavyokua kila siku.</p>
+            <div id="timer">Inapakia...</div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        const btn = document.getElementById('btn-anza');
+        const box = document.getElementById('box');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight * 0.7;
+
+        // TAREHE YENU: (Mwaka, Mwezi-1, Siku)
+        const tareheYaPendo = new Date(2024, 0, 15); 
+
+        function anzishaKilaKitu() {
+            btn.style.display = 'none';
+            document.getElementById('bgMusic').play(); // Inawasha muziki
+            drawTree(canvas.width / 2, canvas.height, -90, 10, 15);
+            
+            setTimeout(() => {
+                box.style.display = 'block';
+                updateTimer();
+                setInterval(updateTimer, 1000);
+            }, 3000);
+        }
+
+        function drawTree(x, y, angle, depth, width) {
+            if (depth === 0) {
+                // Chora maua ya pinki mwishoni mwa matawi
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fillStyle = "#ff8fa3";
+                ctx.fill();
+                return;
+            }
+
+            const endX = x + Math.cos(angle * Math.PI / 180) * depth * 8;
+            const endY = y + Math.sin(angle * Math.PI / 180) * depth * 8;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(endX, endY);
+            ctx.lineWidth = width;
+            ctx.strokeStyle = depth <= 2 ? "#ff4d6d" : "#4a2c2a";
+            ctx.lineCap = "round";
+            ctx.stroke();
+
+            setTimeout(() => {
+                drawTree(endX, endY, angle - 20, depth - 1, width * 0.7);
+                drawTree(endX, endY, angle + 20, depth - 1, width * 0.7);
+            }, 150);
+        }
+
+        function updateTimer() {
+            const sasa = new Date();
+            const diff = sasa - tareheYaPendo;
+            const siku = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const masaa = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const dk = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const sek = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('timer').innerHTML = ${siku} Siku, ${masaa} Saa, ${dk} Dakika, ${sek} Sekunde;
+        }
+    </script>
+</body>
+</html>
