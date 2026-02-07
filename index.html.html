@@ -3,137 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mti wa Mahaba ❤️</title>
+    <title>Ujumbe Wangu Kwako ❤️</title>
     <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --soft-pink: #fff0f3;
+        }
+
         body {
-            background-color: #fff5f7;
+            background-color: var(--soft-pink);
             margin: 0;
-            overflow: hidden;
-            font-family: 'Arial', sans-serif;
+            padding: 0;
             display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        #container {
-            position: relative;
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
             justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
         }
 
-        canvas {
-            display: block;
-            max-width: 100%;
-            height: auto;
+        /* Background ya mioyo inayozunguka */
+        .background-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
         }
 
-        .ujumbe-box {
-            position: absolute;
-            bottom: 10%;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 15px;
+        .container {
+            background: white;
+            padding: 30px;
             border-radius: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            width: 80%;
-            display: none; /* Itatokea mti ukimaliza */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            transition: all 0.5s ease;
         }
 
-        #btn-anza {
-            padding: 15px 30px;
-            background: #ff4d6d;
-            color: white;
-            border: none;
-            border-radius: 30px;
-            font-size: 18px;
+        .moyo-kubwa {
+            font-size: 80px;
             cursor: pointer;
-            z-index: 100;
+            display: inline-block;
+            animation: dunda 1.2s infinite;
         }
 
-        h2 { color: #d63384; margin: 5px 0; }
-        #timer { font-weight: bold; color: #ff4d6d; }
+        @keyframes dunda {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.2); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+            60% { transform: scale(1); }
+        }
+
+        h1 { color: var(--primary-pink); font-size: 24px; }
+
+        .hidden-content {
+            display: none;
+            animation: fadeIn 1.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #timer {
+            margin: 20px 0;
+            padding: 15px;
+            background: #ffeaef;
+            border-radius: 10px;
+            font-weight: bold;
+            color: #c9184a;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .shairi {
+            font-style: italic;
+            color: #590d22;
+            line-height: 1.8;
+            border-left: 3px solid var(--primary-pink);
+            padding-left: 15px;
+            text-align: left;
+            margin: 20px 0;
+        }
+
+        footer {
+            font-size: 12px;
+            color: #ff8fa3;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
 
-    <div id="container">
-        <button id="btn-anza" onclick="anzishaKilaKitu()">FUNGUA ZAWADI ❤️</button>
-        
-        <canvas id="treeCanvas"></canvas>
+    <div class="background-hearts" id="hearts"></div>
 
-        <div class="ujumbe-box" id="box">
-            <h2>Pendo Letu Linachanua ❤️</h2>
-            <p>Mti huu ni ishara ya jinsi pendo letu linavyokua kila siku.</p>
-            <div id="timer">Inapakia...</div>
+    <div class="container" id="mainContainer">
+        <div id="initialView">
+            <div class="moyo-kubwa" onclick="funguaZawadi()">🎁</div>
+            <h1>Una zawadi moja ya ujumbe...</h1>
+            <p>Bonyeza zawadi hapo juu kuifungua</p>
+        </div>
+
+        <div id="contentView" class="hidden-content">
+            <div style="font-size: 50px;">❤️</div>
+            <h1>Kwa Ajili ya Ubavu Wangu</h1>
+            
+            <div class="shairi">
+                "Katika ulimwengu wa mabilioni,<br>
+                Macho yangu yalikuchagua wewe pekee.<br>
+                Sio kwa uzuri wa sura tu,<br>
+                Bali kwa utulivu wa roho yako."
+            </div>
+
+            <p>Tangu safari yetu ianze, tumedumu kwa:</p>
+            <div id="timer">Inakokotoa muda...</div>
+
+            <p><b>Nakupenda leo kuliko jana, na nitakupenda kesho kuliko leo. ❤️</b></p>
+            <footer>Imetengenezwa kwa upendo mwingi</footer>
         </div>
     </div>
 
-    <audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
-
     <script>
-        const canvas = document.getElementById('treeCanvas');
-        const ctx = canvas.getContext('2d');
-        const btn = document.getElementById('btn-anza');
-        const box = document.getElementById('box');
+        // 1. WEKA TAREHE MLIYOANZA HAPA: (Mwaka, Mwezi-1, Siku)
+        // Kumbuka: January ni 0, February ni 1, n.k.
+        const sikuYaKuanza = new Date(2024, 0, 15, 0, 0, 0); 
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight * 0.7;
-
-        // TAREHE YENU: (Mwaka, Mwezi-1, Siku)
-        const tareheYaPendo = new Date(2024, 0, 15); 
-
-        function anzishaKilaKitu() {
-            btn.style.display = 'none';
-            document.getElementById('bgMusic').play(); // Inawasha muziki
-            drawTree(canvas.width / 2, canvas.height, -90, 10, 15);
-            
-            setTimeout(() => {
-                box.style.display = 'block';
-                updateTimer();
-                setInterval(updateTimer, 1000);
-            }, 3000);
-        }
-
-        function drawTree(x, y, angle, depth, width) {
-            if (depth === 0) {
-                // Chora maua ya pinki mwishoni mwa matawi
-                ctx.beginPath();
-                ctx.arc(x, y, 5, 0, Math.PI * 2);
-                ctx.fillStyle = "#ff8fa3";
-                ctx.fill();
-                return;
-            }
-
-            const endX = x + Math.cos(angle * Math.PI / 180) * depth * 8;
-            const endY = y + Math.sin(angle * Math.PI / 180) * depth * 8;
-
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(endX, endY);
-            ctx.lineWidth = width;
-            ctx.strokeStyle = depth <= 2 ? "#ff4d6d" : "#4a2c2a";
-            ctx.lineCap = "round";
-            ctx.stroke();
-
-            setTimeout(() => {
-                drawTree(endX, endY, angle - 20, depth - 1, width * 0.7);
-                drawTree(endX, endY, angle + 20, depth - 1, width * 0.7);
-            }, 150);
+        function funguaZawadi() {
+            document.getElementById('initialView').style.display = 'none';
+            document.getElementById('contentView').style.display = 'block';
+            document.getElementById('mainContainer').style.backgroundColor = '#fff';
+            updateTimer();
+            setInterval(updateTimer, 1000);
         }
 
         function updateTimer() {
             const sasa = new Date();
-            const diff = sasa - tareheYaPendo;
-            const siku = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const masaa = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const dk = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const sek = Math.floor((diff % (1000 * 60)) / 1000);
-            document.getElementById('timer').innerHTML = ${siku} Siku, ${masaa} Saa, ${dk} Dakika, ${sek} Sekunde;
+            const diff = sasa - sikuYaKuanza;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('timer').innerHTML = 
+                days + " Siku, " + hours + " Saa, " + 
+                mins + " Dakika na " + secs + " Sekunde";
         }
+
+        // Kutengeneza mioyo midogo inayoelea background
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'fixed';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.opacity = Math.random();
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.transition = 'transform 5s linear, opacity 5s';
+            
+            document.getElementById('hearts').appendChild(heart);
+
+            setTimeout(() => {
+                heart.style.transform = 'translateY(-110vh)';
+                heart.style.opacity = '0';
+            }, 100);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        setInterval(createHeart, 500);
     </script>
 </body>
 </html>
